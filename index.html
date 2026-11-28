@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arkana · Juego de cartas con NFC</title>
+  <meta name="description" content="Arkana es un juego de cartas coleccionables con chip NFC y batallas 1 vs 1 en tiempo real. Sitio oficial, catálogo de cartas, portal del jugador y panel de administración.">
+  <meta name="theme-color" content="#0D081F">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ca-arkana-api.blackbeach-bd3c60dc.eastus2.azurecontainerapps.io http://localhost:3000 http://127.0.0.1:3000; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Arkana, inicio">
+      <img src="assets/img/mark.png" alt="" width="36" height="36">
+      <span>ARKANA</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
+    <nav id="nav" class="nav" aria-label="Principal">
+      <a href="#inicio" data-route="inicio">Inicio</a>
+      <a href="#cartas" data-route="cartas">Cartas</a>
+      <a href="#servicios" data-route="servicios">Servicios</a>
+      <a href="#jugador" data-route="jugador">Portal del jugador</a>
+      <a href="#admin" data-route="admin" class="admin-link" hidden>Administración</a>
+      <a class="btn btn-small btn-ghost" href="downloads/arkana.apk" download="Arkana.apk">Descargar APK</a>
+      <button id="install-btn" class="btn btn-small btn-gold" type="button" hidden>Instalar app</button>
+    </nav>
+  </header>
+
+  <div id="offline-banner" class="offline-banner" role="status" hidden>Sin conexión: se muestran los últimos datos guardados.</div>
+
+  <main id="main">
+
+    <!-- ============ SITIO DE PRESENCIA ============ -->
+    <section class="view" data-view="inicio" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Proyecto Integrador · UTVT</p>
+            <h1 id="hero-title" class="sr-only">Arkana</h1>
+            <img class="hero-logo" src="assets/img/logo.png" alt="Arkana" width="520" height="260">
+            <p class="lead">El juego de cartas coleccionables donde cada carta física lleva un chip NFC. Escanéala con tu teléfono, arma tu equipo de cinco y enfréntate a otro jugador en tiempo real.</p>
+            <div class="actions">
+              <a class="btn btn-gold" href="downloads/arkana.apk" download="Arkana.apk" type="application/vnd.android.package-archive">Descargar APK para Android</a>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <img class="float f1" src="assets/img/fenix_igneo.png" alt="" width="360" height="360">
+            <img class="float f2" src="assets/img/medusa_nebulosa.png" alt="" width="260" height="260">
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="stats" id="public-stats" aria-label="Arkana en cifras">
+          <li><strong data-stat="cards">—</strong><span>Cartas en el catálogo</span></li>
+          <li><strong data-stat="players">—</strong><span>Jugadores registrados</span></li>
+          <li><strong data-stat="matches">—</strong><span>Partidas jugadas</span></li>
+          <li><strong data-stat="nfc_tags">—</strong><span>Chips NFC activos</span></li>
+        </ul>
+
+        <section class="block" aria-labelledby="como-title">
+          <p class="eyebrow">Cómo se juega</p>
+          <h2 id="como-title">De la carta física a la batalla en cuatro pasos</h2>
+          <ol class="steps">
+            <li><span class="step-n">1</span><h3>Escanea</h3><p>Acerca la carta al teléfono. El servidor valida que el chip sea auténtico y la agrega a tu galería.</p></li>
+            <li><span class="step-n">2</span><h3>Arma tu equipo</h3><p>Elige cinco cartas. Puedes repetir una misma carta hasta dos veces.</p></li>
+            <li><span class="step-n">3</span><h3>Encuentra rival</h3><p>La cola de emparejamiento te une con otro jugador conectado.</p></li>
+            <li><span class="step-n">4</span><h3>Combate</h3><p>Ataca, defiende o usa la habilidad de tu carta. El servidor aplica las reglas y decide al ganador.</p></li>
+          </ol>
+        </section>
+
+        <section class="block" aria-labelledby="elem-title">
+          <p class="eyebrow">Reglas</p>
+          <h2 id="elem-title">Cinco elementos, un ciclo de ventajas</h2>
+          <p class="muted">Cada elemento hace el doble de daño al siguiente del ciclo y la mitad al anterior. Los multiplicadores se leen en vivo desde el API.</p>
+          <div class="cycle" id="element-cycle"></div>
+        </section>
+
+        <section class="block" aria-labelledby="destacadas-title">
+          <div class="block-head">
+            <div>
+              <p class="eyebrow">Colección</p>
+              <h2 id="destacadas-title">Cartas destacadas</h2>
+            </div>
+            <a class="btn btn-ghost btn-small" href="#cartas">Ver todo el catálogo</a>
+          </div>
+          <div class="card-grid" id="featured-cards"><p class="muted">Cargando cartas…</p></div>
+        </section>
+
+        <section class="block" id="descarga" aria-labelledby="descarga-title">
+          <div class="download">
+            <img src="assets/icons/icon-192.png" alt="" width="120" height="120">
+            <div class="download-copy">
+              <p class="eyebrow">Aplicación para Android</p>
+              <h2 id="descarga-title">Descarga Arkana en tu teléfono</h2>
+              <p class="muted">La aplicación móvil escanea tus cartas con NFC, arma tu equipo y te enfrenta a otros jugadores en tiempo real. Requiere Android con NFC.</p>
+              <ol class="install-steps">
+                <li>Descarga el archivo APK desde tu teléfono.</li>
+                <li>Ábrelo y, si Android lo pide, permite instalar aplicaciones de esta fuente.</li>
+                <li>Abre Arkana, crea tu cuenta y escanea tu primera carta.</li>
+              </ol>
+              <div class="actions">
+                <a class="btn btn-gold" href="downloads/arkana.apk" download="Arkana.apk" type="application/vnd.android.package-archive">Descargar APK</a>
+                <a class="btn btn-ghost" href="https://github.com/ProyectoArkana/ArkanaMobile" rel="noopener" target="_blank">Ver código fuente</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="equipo-title">
+          <p class="eyebrow">Equipo</p>
+          <h2 id="equipo-title">Quiénes construimos Arkana</h2>
+          <ul class="team">
+            <li><span class="avatar" aria-hidden="true">DR</span><strong>Romero Nava Daniela</strong></li>
+            <li><span class="avatar" aria-hidden="true">MU</span><strong>Ugalde Zarza Marcos Jesús</strong></li>
+            <li><span class="avatar" aria-hidden="true">RU</span><strong>Ugalde Zarza Raúl</strong></li>
+            <li><span class="avatar" aria-hidden="true">LV</span><strong>Villaseñor Dorantes Leonardo</strong></li>
+          </ul>
+          <p class="muted center">Ingeniería en Desarrollo y Gestión de Software · IDGS-102 · Universidad Tecnológica del Valle de Toluca</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ CATÁLOGO PÚBLICO ============ -->
+    <section class="view" data-view="cartas" aria-labelledby="cartas-title" hidden>
+      <div class="container page">
+        <p class="eyebrow">Catálogo</p>
+        <h1 id="cartas-title">Todas las cartas de Arkana</h1>
+        <div class="filters" role="search">
+          <label class="field">
+            <span>Buscar</span>
+            <input id="catalog-search" type="search" placeholder="Nombre o habilidad" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Elemento</span>
+            <select id="catalog-element"><option value="">Todos</option></select>
+          </label>
+          <label class="field">
+            <span>Rareza</span>
+            <select id="catalog-rarity"><option value="">Todas</option></select>
+          </label>
+        </div>
+        <p class="muted" id="catalog-count" aria-live="polite"></p>
+        <div class="card-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICIOS DESARROLLADOS ============ -->
+    <section class="view" data-view="servicios" aria-labelledby="serv-title" hidden>
+      <div class="container page">
+        <p class="eyebrow">Servicios desarrollados</p>
+        <h1 id="serv-title">Lo que hay detrás de cada partida</h1>
+        <p class="lead">Arkana se compone de una aplicación móvil, este sitio web y una API de microservicios desplegada en Microsoft Azure.</p>
+
+        <div class="services">
+          <article class="service"><h3>Aplicación móvil</h3><p>React Native para Android: lectura NFC, colección, armado de equipo y combate animado con sonido.</p><a href="https://github.com/ProyectoArkana/ArkanaMobile" rel="noopener" target="_blank">Repositorio ArkanaMobile</a></article>
+          <article class="service"><h3>API Gateway</h3><p>Punto único de entrada: valida el token JWT, limita peticiones y enruta HTTP y WebSockets.</p><a href="https://github.com/ProyectoArkana/arkana-backend" rel="noopener" target="_blank">Repositorio arkana-backend</a></article>
+          <article class="service"><h3>Autenticación</h3><p>Registro e inicio de sesión con contraseñas cifradas con bcrypt y tokens sin estado.</p><code>/api/auth</code></article>
+          <article class="service"><h3>Usuarios</h3><p>Perfil, victorias, derrotas, historial, clasificación y panel de administración.</p><code>/api/users · /api/admin</code></article>
+          <article class="service"><h3>Cartas</h3><p>Catálogo, validación de chips NFC, galería del jugador y datos públicos de este sitio.</p><code>/api/cards · /api/public</code></article>
+          <article class="service"><h3>Emparejamiento</h3><p>Cola en tiempo real que une a dos jugadores y solicita una sala de combate.</p><code>/ws/queue</code></article>
+          <article class="service"><h3>Combate</h3><p>Motor autoritativo: el servidor aplica las reglas, calcula el daño y guarda el resultado.</p><code>/ws/battle</code></article>
+          <article class="service"><h3>Nube</h3><p>Azure Container Apps, PostgreSQL Flexible Server y Container Registry, definidos con Terraform.</p><code>HTTPS · WSS</code></article>
+        </div>
+
+        <section class="block" aria-labelledby="arq-title">
+          <h2 id="arq-title">Arquitectura</h2>
+          <div class="arch" aria-label="Diagrama de arquitectura">
+            <div class="arch-row"><span class="node">App móvil</span><span class="node">Sitio web (PWA)</span></div>
+            <div class="arch-arrow" aria-hidden="true">HTTPS / WSS</div>
+            <div class="arch-row"><span class="node node-gold">API Gateway</span></div>
+            <div class="arch-arrow" aria-hidden="true">red interna</div>
+            <div class="arch-row wrap"><span class="node">Auth</span><span class="node">Usuarios</span><span class="node">Cartas</span><span class="node">Emparejamiento</span><span class="node">Combate</span></div>
+            <div class="arch-arrow" aria-hidden="true">SQL con TLS</div>
+            <div class="arch-row"><span class="node">PostgreSQL 16</span></div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="repo-title">
+          <h2 id="repo-title">Código fuente</h2>
+          <ul class="repo-list">
+            <li><a href="https://github.com/ProyectoArkana/ArkanaMobile" rel="noopener" target="_blank">ProyectoArkana/ArkanaMobile</a><span>Aplicación móvil en React Native y TypeScript</span></li>
+            <li><a href="https://github.com/ProyectoArkana/arkana-backend" rel="noopener" target="_blank">ProyectoArkana/arkana-backend</a><span>API de microservicios en Node.js con infraestructura en Terraform</span></li>
+            <li><a href="https://github.com/ProyectoArkana/arkana-web" rel="noopener" target="_blank">ProyectoArkana/arkana-web</a><span>Este sitio: aplicación web progresiva</span></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ PORTAL DEL JUGADOR (CLIENTE) ============ -->
+    <section class="view" data-view="jugador" aria-labelledby="jugador-title" hidden>
+      <div class="container page">
+        <div id="auth-panel" class="auth" hidden>
+          <p class="eyebrow">Portal del jugador</p>
+          <h1 id="jugador-title">Entra a tu cuenta de Arkana</h1>
+          <p class="muted">Es la misma cuenta que usas en la aplicación móvil.</p>
+          <div class="tabs" role="tablist" aria-label="Acceso">
+            <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Iniciar sesión</button>
+            <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="register-form">Crear cuenta</button>
+          </div>
+          <form id="login-form" class="form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+            <label class="field"><span>Correo</span><input name="email" type="email" autocomplete="email" required></label>
+            <label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+            <button class="btn btn-gold" type="submit">Entrar</button>
+          </form>
+          <form id="register-form" class="form" role="tabpanel" aria-labelledby="tab-register" hidden novalidate>
+            <label class="field"><span>Nombre de jugador</span><input name="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}"><small>De 3 a 30 letras, números o guion bajo.</small></label>
+            <label class="field"><span>Correo</span><input name="email" type="email" autocomplete="email" required></label>
+            <label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="new-password" required minlength="6"><small>Al menos 6 caracteres.</small></label>
+            <button class="btn btn-gold" type="submit">Crear cuenta</button>
+          </form>
+        </div>
+
+        <div id="player-panel" hidden>
+          <div class="profile">
+            <img src="assets/img/emblem.png" alt="" width="88" height="88">
+            <div class="profile-info">
+              <p class="eyebrow">Portal del jugador</p>
+              <h1 id="player-name">Jugador</h1>
+              <p class="muted" id="player-since"></p>
+            </div>
+            <ul class="profile-stats">
+              <li><strong id="stat-wins">0</strong><span>Victorias</span></li>
+              <li><strong id="stat-losses">0</strong><span>Derrotas</span></li>
+              <li><strong id="stat-rate">0%</strong><span>Efectividad</span></li>
+              <li><strong id="stat-gallery">0</strong><span>Cartas desbloqueadas</span></li>
+            </ul>
+            <button class="btn btn-ghost btn-small" id="logout-btn" type="button">Cerrar sesión</button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Secciones del jugador" id="player-tabs">
+            <button type="button" role="tab" aria-selected="true" data-tab="galeria">Mi galería</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="escanear">Escanear carta</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="historial">Historial</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="clasificacion">Clasificación</button>
+          </div>
+
+          <div class="tab-panel" data-panel="galeria">
+            <p class="muted" id="gallery-progress"></p>
+            <div class="progress" aria-hidden="true"><span id="gallery-bar"></span></div>
+            <div class="card-grid" id="gallery-grid"></div>
+          </div>
+
+          <div class="tab-panel" data-panel="escanear" hidden>
+            <div class="scan">
+              <div class="scan-ring" aria-hidden="true"><img src="assets/img/mark.png" alt="" width="96" height="96"></div>
+              <h2>Escanea una carta física</h2>
+              <p class="muted" id="nfc-hint">En Chrome para Android puedes leer el chip directamente. En otros navegadores escribe el identificador (UID) impreso por el lector.</p>
+              <button class="btn btn-gold" id="nfc-btn" type="button" hidden>Leer chip NFC</button>
+              <form id="scan-form" class="form inline" novalidate>
+                <label class="field"><span>UID del chip</span><input name="nfc" placeholder="04:A1:B2:C3:D4:E5:F6" autocomplete="off" required></label>
+                <button class="btn btn-ghost" type="submit">Validar carta</button>
+              </form>
+              <div id="scan-result" class="scan-result" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="historial" hidden>
+            <div class="table-wrap"><table class="table" id="history-table"><caption class="sr-only">Historial de partidas</caption><thead><tr><th>Fecha</th><th>Rival</th><th>Resultado</th></tr></thead><tbody></tbody></table></div>
+          </div>
+
+          <div class="tab-panel" data-panel="clasificacion" hidden>
+            <div class="table-wrap"><table class="table" id="leader-table"><caption class="sr-only">Clasificación general</caption><thead><tr><th>Lugar</th><th>Jugador</th><th>Victorias</th><th>Derrotas</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL DE ADMINISTRACIÓN ============ -->
+    <section class="view" data-view="admin" aria-labelledby="admin-title" hidden>
+      <div class="container page">
+        <p class="eyebrow">Panel de administración</p>
+        <h1 id="admin-title">Operación de Arkana</h1>
+        <div id="admin-denied" class="notice" hidden>
+          <p>Esta sección es solo para administradores. Inicia sesión con una cuenta autorizada en el <a href="#jugador">portal del jugador</a>.</p>
+        </div>
+
+        <div id="admin-panel" hidden>
+          <ul class="stats compact" id="admin-kpis" aria-label="Indicadores">
+            <li><strong data-kpi="users">—</strong><span>Usuarios</span><em data-kpi="users_last_7_days"></em></li>
+            <li><strong data-kpi="matches">—</strong><span>Partidas</span><em data-kpi="matches_last_7_days"></em></li>
+            <li><strong data-kpi="cards">—</strong><span>Cartas</span></li>
+            <li><strong data-kpi="nfc_tags">—</strong><span>Chips NFC</span></li>
+            <li><strong data-kpi="unlocks">—</strong><span>Desbloqueos</span></li>
+          </ul>
+
+          <div class="tabs" role="tablist" aria-label="Secciones de administración" id="admin-tabs">
+            <button type="button" role="tab" aria-selected="true" data-tab="usuarios">Usuarios</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="chips">Chips NFC</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="uso">Uso de cartas</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="partidas">Partidas</button>
+          </div>
+
+          <div class="tab-panel" data-panel="usuarios">
+            <form id="user-search" class="form inline" role="search" novalidate>
+              <label class="field"><span>Buscar usuario</span><input name="q" type="search" placeholder="Nombre o correo"></label>
+              <button class="btn btn-ghost" type="submit">Buscar</button>
+            </form>
+            <div class="table-wrap"><table class="table" id="users-table"><caption class="sr-only">Usuarios registrados</caption><thead><tr><th>Jugador</th><th>Correo</th><th>V / D</th><th>Cartas</th><th>Alta</th><th>Rol</th></tr></thead><tbody></tbody></table></div>
+          </div>
+
+          <div class="tab-panel" data-panel="chips" hidden>
+            <form id="tag-form" class="form inline" novalidate>
+              <label class="field"><span>UID del chip</span><input name="nfc" placeholder="04A1B2C3D4E5F6" autocomplete="off" required></label>
+              <label class="field"><span>Carta</span><select name="card" required></select></label>
+              <button class="btn btn-gold" type="submit">Registrar chip</button>
+              <button class="btn btn-ghost" id="admin-nfc-btn" type="button" hidden>Leer chip NFC</button>
+            </form>
+            <div class="table-wrap"><table class="table" id="tags-table"><caption class="sr-only">Chips registrados</caption><thead><tr><th>UID</th><th>Carta</th><th>Elemento</th><th>Registro</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody></tbody></table></div>
+          </div>
+
+          <div class="tab-panel" data-panel="uso" hidden>
+            <div class="table-wrap"><table class="table" id="usage-table"><caption class="sr-only">Uso de cartas</caption><thead><tr><th>#</th><th>Carta</th><th>Elemento</th><th>Rareza</th><th>Chips</th><th>Jugadores que la tienen</th></tr></thead><tbody></tbody></table></div>
+          </div>
+
+          <div class="tab-panel" data-panel="partidas" hidden>
+            <div class="table-wrap"><table class="table" id="matches-table"><caption class="sr-only">Últimas partidas</caption><thead><tr><th>Fecha</th><th>Jugador 1</th><th>Jugador 2</th><th>Ganador</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="card-dialog" class="card-dialog" aria-labelledby="dlg-name">
+    <button class="dlg-close" type="button" id="dlg-close">Cerrar</button>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="footer">
+    <img src="assets/img/mark.png" alt="" width="32" height="32">
+    <p>Proyecto Arkana · Proyecto Integrador 2026 · Universidad Tecnológica del Valle de Toluca</p>
+    <p><a href="https://github.com/ProyectoArkana" rel="noopener" target="_blank">github.com/ProyectoArkana</a></p>
+  </footer>
+</body>
+</html>

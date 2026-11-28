@@ -1,0 +1,23 @@
+{
+  "name": "Arkana · Juego de cartas con NFC",
+  "short_name": "Arkana",
+  "description": "Sitio oficial, catálogo de cartas, portal del jugador y panel de administración de Arkana.",
+  "lang": "es-MX",
+  "id": "./",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0618",
+  "theme_color": "#0D081F",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Catálogo de cartas", "url": "./#cartas" },
+    { "name": "Portal del jugador", "url": "./#jugador" }
+  ]
+}

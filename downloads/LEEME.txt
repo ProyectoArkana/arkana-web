@@ -1,0 +1,2 @@
+Coloca aquí el APK con el nombre exacto: arkana.apk
+Ruta final en el repositorio: downloads/arkana.apk
